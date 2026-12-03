@@ -1,0 +1,19 @@
+{
+  "name": "web_tesis",
+  "version": "1.0.0",
+  "description": "Herramienta para verificar accesibilidad digital en organismos estatales uruguayos, bajo el marco de la Ley N° 19.924 y el Decreto N° 406/022 (WCAG 2.1).",
+  "main": "axe_runner.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "axe-core": "^4.11.2",
+    "html-validator": "^6.0.1",
+    "playwright": "^1.58.2",
+    "vnu-jar": "^26.8.6"
+  }
+}

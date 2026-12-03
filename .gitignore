@@ -1,0 +1,17 @@
+# Secretos (clave de API)
+.env
+# Dependencias y cache (se regeneran al instalar)
+node_modules/
+__pycache__/
+*.pyc
+# Datos y salidas de las corridas (no se publican)
+resultados*/
+reportes*/
+consolidado*/
+*.log
+*.csv
+*.xlsx
+*.pdf
+*.docx
+# Excepcion: datos del Observatorio de AGESIC, necesarios para agesic_data.py
+!ObservatorioAccesibilidad.csv

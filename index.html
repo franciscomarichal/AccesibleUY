@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AccesibleUY — Verificador de Accesibilidad Digital</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0e1117;--surface:#161b27;--surface2:#1e2535;--border:#2a3247;--accent:#4ade9a;--accent2:#3b82f6;--warn:#f59e0b;--error:#ef4444;--text:#e8edf5;--text-muted:#7c8ba1;--text-dim:#4a5568;--radius:12px}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Instrument Sans',sans-serif;min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);background-size:48px 48px;opacity:.3;pointer-events:none;z-index:0}
+body::after{content:'';position:fixed;top:-200px;left:50%;transform:translateX(-50%);width:800px;height:600px;background:radial-gradient(ellipse,rgba(74,222,154,.08) 0%,transparent 70%);pointer-events:none;z-index:0}
+.container{max-width:960px;margin:0 auto;padding:0 24px;position:relative;z-index:1}
+header{padding:48px 0 0;text-align:center}
+.badge{display:inline-flex;align-items:center;gap:8px;background:rgba(74,222,154,.1);border:1px solid rgba(74,222,154,.25);color:var(--accent);font-family:'DM Mono',monospace;font-size:11px;font-weight:500;letter-spacing:.12em;padding:6px 14px;border-radius:100px;margin-bottom:28px;text-transform:uppercase}
+.badge-dot{width:6px;height:6px;background:var(--accent);border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+h1{font-family:'DM Serif Display',serif;font-size:clamp(42px,6vw,72px);font-weight:400;line-height:1.05;letter-spacing:-.02em;margin-bottom:8px}
+h1 em{font-style:italic;color:var(--accent)}
+.subtitle{color:var(--text-muted);font-size:16px;line-height:1.6;max-width:520px;margin:16px auto 0}
+.legal-tags{display:flex;gap:8px;justify-content:center;margin-top:20px;flex-wrap:wrap}
+.tag{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.08em;padding:4px 10px;border-radius:4px;background:var(--surface2);border:1px solid var(--border);color:var(--text-muted)}
+.analysis-panel{margin-top:52px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.02),0 32px 64px rgba(0,0,0,.4)}
+.panel-header{display:flex;align-items:center;gap:8px;padding:14px 20px;background:var(--surface2);border-bottom:1px solid var(--border)}
+.dot{width:10px;height:10px;border-radius:50%}
+.dot-r{background:#ff5f57}.dot-y{background:#febc2e}.dot-g{background:#28c840}
+.panel-title{font-family:'DM Mono',monospace;font-size:11px;color:var(--text-dim);margin-left:8px;letter-spacing:.05em}
+.panel-body{padding:32px}
+.modo-tabs{display:flex;gap:4px;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:4px;margin-bottom:24px}
+.btn-modo{flex:1;padding:10px;border:none;background:transparent;color:var(--text-muted);font-family:'Instrument Sans',sans-serif;font-size:13px;font-weight:500;border-radius:6px;cursor:pointer;transition:all .2s}
+.btn-modo.active{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+.modo-note{display:none;background:rgba(59,130,246,.08);border:1px solid rgba(59,130,246,.2);border-radius:8px;padding:12px 16px;margin-bottom:20px;font-size:12px;color:var(--text-muted);line-height:1.6}
+.modo-note strong{color:var(--accent2)}
+.modo-warn{display:none;background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.25);border-radius:8px;padding:12px 16px;margin-bottom:20px;font-size:12px;color:var(--text-muted);line-height:1.6}
+.input-group{margin-bottom:24px}
+.input-label{display:block;font-size:11px;font-family:'DM Mono',monospace;color:var(--text-muted);letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px}
+.autocomplete-wrapper{position:relative}
+.url-input-wrapper{position:relative;display:flex;align-items:center}
+.url-icon{position:absolute;left:16px;color:var(--text-dim);font-size:14px;pointer-events:none;z-index:1}
+.url-input{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:14px 16px 14px 44px;color:var(--text);font-family:'DM Mono',monospace;font-size:14px;outline:none;transition:border-color .2s,box-shadow .2s}
+.url-input::placeholder{color:var(--text-dim)}
+.url-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(74,222,154,.1)}
+.autocomplete-dropdown{display:none;position:absolute;top:calc(100% + 4px);left:0;right:0;background:var(--surface2);border:1px solid var(--border);border-radius:8px;overflow:hidden;z-index:100;box-shadow:0 8px 24px rgba(0,0,0,.4);max-height:280px;overflow-y:auto}
+.autocomplete-dropdown.open{display:block}
+.autocomplete-item{padding:10px 16px;cursor:pointer;transition:background .15s;border-bottom:1px solid rgba(255,255,255,.04)}
+.autocomplete-item:last-child{border-bottom:none}
+.autocomplete-item:hover,.autocomplete-item.highlighted{background:var(--border)}
+.autocomplete-item-name{font-size:13px;font-weight:500;color:var(--text);margin-bottom:2px}
+.autocomplete-item-url{font-size:11px;color:var(--text-muted);font-family:'DM Mono',monospace}
+.autocomplete-item-url em{color:var(--accent);font-style:normal;font-weight:600}
+.level-row{margin-bottom:24px}
+.select-wrapper{position:relative}
+.select-wrapper::after{content:'▾';position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--text-dim);pointer-events:none;font-size:12px}
+select{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 36px 12px 14px;color:var(--text);font-family:'Instrument Sans',sans-serif;font-size:13px;outline:none;cursor:pointer;appearance:none;transition:border-color .2s}
+select:focus{border-color:var(--accent)}
+.options-section{margin-bottom:28px}
+.options-title{font-size:11px;font-family:'DM Mono',monospace;color:var(--text-muted);letter-spacing:.1em;text-transform:uppercase;margin-bottom:12px}
+.option-card{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:16px;margin-bottom:10px;cursor:pointer;transition:all .2s;user-select:none}
+.option-card:hover{border-color:var(--accent2)}
+.option-card.checked{border-color:var(--accent);background:rgba(74,222,154,.04)}
+.option-card.screenshot-card{opacity:.4;pointer-events:none}
+.option-card.screenshot-card.enabled{opacity:1;pointer-events:auto}
+.option-card.screenshot-card.checked{border-color:var(--warn);background:rgba(245,158,11,.04)}
+.option-card-header{display:flex;align-items:center;gap:12px}
+.option-check{width:18px;height:18px;border:1.5px solid var(--border);border-radius:4px;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s}
+.option-card.checked .option-check{background:var(--accent);border-color:var(--accent)}
+.option-card.checked .option-check::after{content:'✓';font-size:11px;color:#0e1117;font-weight:700}
+.option-card.screenshot-card.checked .option-check{background:var(--warn);border-color:var(--warn)}
+.option-label{font-size:14px;font-weight:600;color:var(--text)}
+.option-desc{font-size:12px;color:var(--text-muted);line-height:1.5;margin-top:6px;margin-left:30px}
+.agent-profiles{display:none;margin-top:14px;margin-left:30px;padding:14px;background:var(--surface2);border-radius:8px;border:1px solid var(--border)}
+.agent-profiles.visible{display:block}
+.agent-profiles-title{font-size:11px;font-family:'DM Mono',monospace;color:var(--text-muted);letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px}
+.profile-checks{display:flex;flex-wrap:wrap;gap:8px}
+.profile-check{display:flex;align-items:center;gap:7px;background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:7px 12px;cursor:pointer;transition:all .2s;user-select:none}
+.profile-check:hover{border-color:var(--accent)}
+.profile-check.selected{border-color:var(--accent);background:rgba(74,222,154,.06)}
+.profile-check-box{width:14px;height:14px;border:1.5px solid var(--border);border-radius:3px;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s}
+.profile-check.selected .profile-check-box{background:var(--accent);border-color:var(--accent)}
+.profile-check.selected .profile-check-box::after{content:'✓';font-size:9px;color:#0e1117;font-weight:700}
+.profile-check-label{font-size:12px;color:var(--text-muted);font-family:'DM Mono',monospace}
+.profile-check.selected .profile-check-label{color:var(--text)}
+.btn-analyze{width:100%;padding:16px;background:var(--accent);color:#0e1117;font-family:'Instrument Sans',sans-serif;font-weight:600;font-size:15px;border:none;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;transition:all .2s}
+.btn-analyze:hover{background:#6ee7b0;transform:translateY(-1px);box-shadow:0 8px 24px rgba(74,222,154,.25)}
+.btn-secondary{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+.btn-secondary:hover{background:var(--border);transform:translateY(-1px);box-shadow:none}
+.export-wrapper{position:relative;margin-top:10px}
+.export-menu{display:none;position:absolute;top:calc(100% + 4px);left:0;right:0;background:var(--surface2);border:1px solid var(--border);border-radius:8px;overflow:hidden;z-index:10}
+.export-menu.open{display:block}
+.export-option{width:100%;padding:13px 16px;background:transparent;border:none;color:var(--text);font-family:'Instrument Sans',sans-serif;font-size:13px;cursor:pointer;text-align:left;display:flex;align-items:center;gap:10px;transition:background .15s}
+.export-option:hover{background:var(--border)}
+.export-option+.export-option{border-top:1px solid var(--border)}
+#loading{display:none;text-align:center;padding:48px 0}
+.loader{width:40px;height:40px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 16px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-text{font-family:'DM Mono',monospace;font-size:13px;color:var(--text-muted)}
+.loading-step{font-size:11px;color:var(--text-dim);margin-top:6px}
+.progress-bar{height:4px;background:var(--border);border-radius:2px;margin-top:16px;max-width:300px;margin-left:auto;margin-right:auto;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:2px;width:0%;transition:width .5s ease}
+#results{display:none;margin-top:32px}
+.results-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px}
+.results-title{font-family:'DM Serif Display',serif;font-size:22px;color:var(--text)}
+.score-badge{display:flex;align-items:center;gap:10px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 16px}
+.score-num{font-family:'DM Mono',monospace;font-size:28px;font-weight:500;line-height:1}
+.score-label{font-size:11px;color:var(--text-muted);letter-spacing:.05em}
+.nivel-table{width:100%;border-collapse:collapse;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:20px}
+.nivel-table th{background:var(--surface2);padding:10px 16px;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase;font-weight:500;border-bottom:1px solid var(--border)}
+.nivel-table th:first-child{text-align:left;color:var(--text-muted)}
+.nivel-table th.col-sup{color:var(--accent);text-align:center}
+.nivel-table th.col-err{color:var(--error);text-align:center}
+.nivel-table th.col-adv{color:var(--warn);text-align:center}
+.nivel-table td{padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.04)}
+.nivel-table tr:last-child td{border-bottom:none}
+.nivel-table td:first-child{font-size:13px;font-weight:600;color:var(--text)}
+.nivel-table td.val-sup{font-family:'DM Mono',monospace;font-size:20px;font-weight:500;color:var(--accent);text-align:center}
+.nivel-table td.val-err{font-family:'DM Mono',monospace;font-size:20px;font-weight:500;color:var(--error);text-align:center}
+.nivel-table td.val-adv{font-family:'DM Mono',monospace;font-size:20px;font-weight:500;color:var(--warn);text-align:center}
+.result-tabs{display:flex;gap:4px;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:4px;margin-bottom:24px;overflow-x:auto}
+.result-tab{flex-shrink:0;padding:8px 16px;border:none;background:transparent;color:var(--text-muted);font-family:'Instrument Sans',sans-serif;font-size:12px;font-weight:500;border-radius:6px;cursor:pointer;transition:all .2s;white-space:nowrap}
+.result-tab.active{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+.result-panel{display:none}
+.result-panel.active{display:block}
+.perfil-section{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:16px;overflow:hidden}
+.perfil-header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;cursor:pointer;user-select:none;transition:background .2s}
+.perfil-header:hover{background:rgba(255,255,255,.02)}
+.perfil-nombre{font-size:14px;font-weight:600;color:var(--text)}
+.perfil-desc{font-size:11px;color:var(--text-muted);margin-top:2px;font-family:'DM Mono',monospace}
+.perfil-stats{display:flex;gap:6px;align-items:center;flex-shrink:0}
+.perfil-stat{font-family:'DM Mono',monospace;font-size:11px;padding:3px 8px;border-radius:4px}
+.perfil-stat.e{background:rgba(239,68,68,.15);color:#fca5a5}
+.perfil-stat.w{background:rgba(245,158,11,.15);color:#fcd34d}
+.perfil-stat.p{background:rgba(74,222,154,.15);color:#6ee7b7}
+.perfil-toggle{font-size:12px;color:var(--text-dim);margin-left:12px;transition:transform .2s}
+.perfil-section.open .perfil-toggle{transform:rotate(180deg)}
+.perfil-body{display:none;border-top:1px solid var(--border);padding:16px}
+.perfil-section.open .perfil-body{display:block}
+.nav-perfil-card{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:16px;overflow:hidden}
+.nav-perfil-header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;cursor:pointer;user-select:none;transition:background .2s}
+.nav-perfil-header:hover{background:rgba(255,255,255,.02)}
+.nav-perfil-nombre{font-size:14px;font-weight:600;color:var(--text)}
+.nav-modo-badge{font-family:'DM Mono',monospace;font-size:10px;padding:3px 8px;border-radius:4px;margin-left:8px}
+.nav-modo-badge.dom{background:rgba(59,130,246,.15);color:#93c5fd}
+.nav-modo-badge.screenshot{background:rgba(245,158,11,.15);color:#fcd34d}
+.nav-perfil-body{display:none;border-top:1px solid var(--border);padding:20px}
+.nav-perfil-card.open .nav-perfil-body{display:block}
+.nav-perfil-card.open .perfil-toggle{transform:rotate(180deg)}
+.tarea-card{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:16px;margin-bottom:12px}
+.tarea-header{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.tarea-status{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+.tarea-status.ok{background:rgba(74,222,154,.2);color:var(--accent)}
+.tarea-status.fail{background:rgba(239,68,68,.2);color:var(--error)}
+.tarea-nombre{font-size:13px;font-weight:600;color:var(--text)}
+.tarea-narrativa{font-size:13px;color:var(--text-muted);line-height:1.6;margin-bottom:10px;padding:10px 14px;background:rgba(255,255,255,.02);border-radius:6px;border-left:3px solid var(--border)}
+.tarea-barrera{font-size:12px;color:var(--text-muted);padding:4px 0 4px 16px;position:relative;line-height:1.5}
+.tarea-barrera::before{content:'→';position:absolute;left:0;color:var(--error);font-size:11px}
+.findings-section{margin-bottom:24px}
+.section-label{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--text-muted);margin-bottom:12px;display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none}
+.section-label::after{content:'';flex:1;height:1px;background:var(--border)}
+.section-arrow{font-size:11px;color:var(--text-dim);transition:transform .2s;margin-left:auto}
+.finding{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:14px 16px;margin-bottom:8px;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:start}
+.finding.error{border-left:3px solid var(--error)}
+.finding.warning{border-left:3px solid var(--warn)}
+.finding.passed{border-left:3px solid var(--accent)}
+.finding-icon{width:26px;height:26px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;margin-top:2px}
+.finding.error .finding-icon{background:rgba(239,68,68,.15)}
+.finding.warning .finding-icon{background:rgba(245,158,11,.15)}
+.finding.passed .finding-icon{background:rgba(74,222,154,.15)}
+.finding-code{font-family:'DM Mono',monospace;font-size:10px;color:var(--text-dim);margin-bottom:3px}
+.finding-title{font-size:13px;font-weight:500;color:var(--text);margin-bottom:4px;line-height:1.4}
+.finding-desc{font-size:12px;color:var(--text-muted);line-height:1.5}
+.finding-link{font-family:'DM Mono',monospace;font-size:10px;color:var(--accent2);text-decoration:none;padding:4px 8px;border:1px solid rgba(59,130,246,.2);border-radius:4px;white-space:nowrap;display:inline-block;transition:all .2s}
+.finding-link:hover{background:rgba(59,130,246,.1);border-color:var(--accent2)}
+#resultsSite{display:none;margin-top:32px}
+.crawler-info{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:14px 18px;margin-bottom:20px;display:flex;gap:20px;flex-wrap:wrap}
+.crawler-stat{text-align:center}
+.crawler-stat-num{font-family:'DM Mono',monospace;font-size:22px;font-weight:500;color:var(--accent2)}
+.crawler-stat-label{font-size:10px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em;margin-top:2px}
+.promedios-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}
+.promedio-card{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:12px;text-align:center}
+.promedio-num{font-family:'DM Mono',monospace;font-size:20px;font-weight:500;color:var(--accent);margin-bottom:2px}
+.promedio-label{font-size:10px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em}
+.agesic-section{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:20px;overflow:hidden}
+.agesic-header{padding:14px 20px;border-bottom:1px solid var(--border)}
+.agesic-title{font-size:13px;font-weight:600;color:var(--text);margin-bottom:2px}
+.agesic-subtitle{font-size:11px;color:var(--text-muted);font-family:'DM Mono',monospace}
+.agesic-grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--border)}
+.agesic-col{background:var(--bg);padding:14px 16px}
+.agesic-col-header{font-size:11px;font-family:'DM Mono',monospace;color:var(--text-muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:12px;text-align:center}
+.agesic-row{display:flex;flex-direction:column;gap:8px}
+.agesic-cell{text-align:center}
+.agesic-cell-num{font-family:'DM Mono',monospace;font-size:20px;font-weight:500;line-height:1}
+.agesic-cell-num.our{color:var(--accent)}
+.agesic-cell-num.their{color:var(--accent2)}
+.agesic-cell-num.na{color:var(--text-dim)}
+.agesic-cell-label{font-size:10px;color:var(--text-dim);margin-top:3px}
+.agesic-divider{height:1px;background:var(--border);margin:4px 0}
+.agesic-legend{padding:10px 16px;font-size:11px;color:var(--text-dim);line-height:1.5;border-top:1px solid var(--border)}
+.agesic-dot-our{display:inline-block;width:8px;height:8px;background:var(--accent);border-radius:50%;margin-right:4px}
+.agesic-dot-their{display:inline-block;width:8px;height:8px;background:var(--accent2);border-radius:50%;margin-right:4px}
+.pagina-card{background:var(--surface2);border:1px solid var(--border);border-radius:8px;margin-bottom:8px;overflow:hidden}
+.pagina-header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;cursor:pointer;user-select:none;transition:background .2s;gap:12px}
+.pagina-header:hover{background:rgba(255,255,255,.02)}
+.pagina-url{font-family:'DM Mono',monospace;font-size:12px;color:var(--text-muted);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pagina-stats{display:flex;gap:6px;flex-shrink:0}
+.pagina-stat{font-family:'DM Mono',monospace;font-size:10px;padding:2px 7px;border-radius:4px}
+.pagina-stat.e{background:rgba(239,68,68,.15);color:#fca5a5}
+.pagina-stat.w{background:rgba(245,158,11,.15);color:#fcd34d}
+.pagina-stat.p{background:rgba(74,222,154,.15);color:#6ee7b7}
+.pagina-toggle{font-size:11px;color:var(--text-dim);transition:transform .2s}
+.pagina-card.open .pagina-toggle{transform:rotate(180deg)}
+.pagina-body{display:none;border-top:1px solid var(--border);padding:12px}
+.pagina-card.open .pagina-body{display:block}
+#matrizResults{display:none;margin-top:32px}
+.info-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:40px}
+.info-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px}
+.info-icon{font-size:22px;margin-bottom:12px;display:block}
+.info-title{font-size:13px;font-weight:600;color:var(--text);margin-bottom:6px}
+.info-desc{font-size:12px;color:var(--text-muted);line-height:1.6}
+footer{text-align:center;padding:48px 0 32px;color:var(--text-dim);font-size:12px;font-family:'DM Mono',monospace;position:relative;z-index:1}
+footer a{color:var(--text-muted);text-decoration:none}
+footer a:hover{color:var(--accent)}
+@media(max-width:640px){.info-grid{grid-template-columns:1fr}.promedios-grid{grid-template-columns:repeat(2,1fr)}.finding{grid-template-columns:auto 1fr}.finding-link{display:none}.results-header{flex-direction:column;align-items:flex-start}}
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="badge"><span class="badge-dot"></span>Herramienta de validación WCAG 2.1</div>
+    <h1>Accesible<em>UY</em></h1>
+    <p class="subtitle">Verificador de accesibilidad digital para organismos estatales uruguayos bajo la Ley N° 19.924 y el Decreto N° 406/022.</p>
+    <div class="legal-tags">
+      <span class="tag">WCAG 2.1 — Nivel AA</span>
+      <span class="tag">7 Criterios AAA Uruguay</span>
+      <span class="tag">W3C Validation</span>
+      <span class="tag">Decreto 406/022</span>
+    </div>
+  </header>
+
+  <div class="analysis-panel" style="margin-top:52px">
+    <div class="panel-header">
+      <div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div>
+      <span class="panel-title">accesible-uy / analyzer</span>
+    </div>
+    <div class="panel-body">
+
+      <div class="modo-tabs">
+        <button id="modoUrl"     class="btn-modo active" onclick="setModo('url')">🔗 URL única</button>
+        <button id="modoSite"    class="btn-modo"        onclick="setModo('site')">🌐 Sitio completo</button>
+        <button id="modoTramite" class="btn-modo"        onclick="setModo('tramite')">📋 Análisis de trámite</button>
+        <button id="modoMatriz"  class="btn-modo"        onclick="setModo('matriz')">📊 Matriz de conformidad</button>
+      </div>
+
+      <div class="modo-note" id="modoSiteNote"><strong>Sitio completo activado</strong> — Rastreará hasta 50 páginas con profundidad máxima de 3 niveles. El análisis puede tardar entre 5 y 20 minutos.</div>
+      <div class="modo-warn" id="modoSiteCssNote"><strong style="color:var(--warn)">⚠ Limitación metodológica — CSS</strong> — AGESIC utiliza <strong>Total Validator</strong>, software que requiere licenciamiento y se encarga de validar el CSS. Esta herramienta no puede replicar esta métrica por dos razones: el validador gratuito del W3C no logra acceder a todos los sitios por restricciones de los servidores, y las alternativas de código abierto no son equivalentes. Por tanto la columna CSS aparecerá como <strong style="color:var(--warn)">N/D</strong>.</div>
+      <div class="modo-note" id="modoMatrizNote"><strong>Matriz de conformidad</strong> — Analizá múltiples organismos en URL única y compará resultados. Hacé clic en cada fila para ver el análisis completo.</div>
+      <div class="modo-note" id="modoTramiteNote"><strong>Análisis de trámite</strong> — El agente navega el flujo de registro/creación de usuario del sitio y evalúa la accesibilidad en cada paso. Ingresá la URL del organismo y el agente encontrará y recorrerá el flujo automáticamente.</div>
+
+      <div id="urlSection">
+        <div class="input-group">
+          <label class="input-label">URL a analizar</label>
+          <div class="autocomplete-wrapper">
+            <div class="url-input-wrapper">
+              <span class="url-icon">🔍</span>
+              <input type="url" class="url-input" id="urlInput"
+                placeholder="Escribí el nombre del organismo o la URL completa"
+                autocomplete="off"
+                oninput="onUrlInput(this.value)"
+                onkeydown="onUrlKeydown(event)">
+            </div>
+            <div class="autocomplete-dropdown" id="autocompleteDropdown"></div>
+          </div>
+        </div>
+        <div class="level-row">
+          <label class="input-label">Nivel de conformidad</label>
+          <div class="select-wrapper">
+            <select id="levelSelect">
+              <option value="A">WCAG 2.1 — Nivel A (criterios mínimos)</option>
+              <option value="AA">WCAG 2.1 — Nivel AA (requerido por Decreto 406/022)</option>
+              <option value="AAA" selected>WCAG 2.1 — Nivel AAA (incluye 7 criterios Uruguay)</option>
+            </select>
+          </div>
+        </div>
+        <div class="options-section" id="opcionesAgente">
+          <div class="options-title">Opciones adicionales</div>
+          <div class="option-card" id="syntheticCard" onclick="toggleSynthetic()">
+            <div class="option-card-header">
+              <div class="option-check"></div>
+              <div class="option-label">🤖 Agente navegador por perfil de discapacidad</div>
+            </div>
+            <div class="option-desc">El agente intentará realizar tareas reales en el sitio desde la perspectiva de los perfiles seleccionados.</div>
+            <div class="agent-profiles" id="agentProfiles">
+              <div class="agent-profiles-title">Perfiles a incluir</div>
+              <div class="profile-checks">
+                <div class="profile-check selected" data-profile="lector_pantalla" onclick="toggleProfile(this,event)"><div class="profile-check-box"></div><span class="profile-check-label">🦯 Lector de pantalla</span></div>
+                <div class="profile-check selected" data-profile="baja_vision"     onclick="toggleProfile(this,event)"><div class="profile-check-box"></div><span class="profile-check-label">👁️ Baja visión</span></div>
+                <div class="profile-check selected" data-profile="motriz"          onclick="toggleProfile(this,event)"><div class="profile-check-box"></div><span class="profile-check-label">🖱️ Dificultad motriz</span></div>
+                <div class="profile-check selected" data-profile="cognitiva"       onclick="toggleProfile(this,event)"><div class="profile-check-box"></div><span class="profile-check-label">🧠 Cognitiva</span></div>
+                <div class="profile-check selected" data-profile="auditiva"        onclick="toggleProfile(this,event)"><div class="profile-check-box"></div><span class="profile-check-label">👂 Auditiva</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="option-card screenshot-card" id="screenshotCard" onclick="toggleScreenshot()">
+            <div class="option-card-header">
+              <div class="option-check"></div>
+              <div class="option-label">📷 Análisis visual para perfil de baja visión</div>
+            </div>
+            <div class="option-desc">Usa capturas de pantalla para evaluar contraste real y legibilidad visual.</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="matrizSection" style="display:none">
+        <div class="input-group">
+          <label class="input-label">Organismos a analizar</label>
+          <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap">
+            <button onclick="selectAllOrgs()" style="font-size:11px;padding:5px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:6px;color:var(--text-muted);cursor:pointer">Seleccionar todos</button>
+            <button onclick="clearAllOrgs()"  style="font-size:11px;padding:5px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:6px;color:var(--text-muted);cursor:pointer">Limpiar</button>
+            <button onclick="selectPreset()"  style="font-size:11px;padding:5px 12px;background:rgba(74,222,154,.1);border:1px solid rgba(74,222,154,.25);border-radius:6px;color:var(--accent);cursor:pointer">⚡ Piloto (ANV, INISA, AFE)</button>
+          </div>
+          <div id="orgChecklist"></div>
+        </div>
+        <div class="level-row">
+          <label class="input-label">Nivel de conformidad</label>
+          <div class="select-wrapper">
+            <select id="levelSelectMatriz">
+              <option value="A">WCAG 2.1 — Nivel A</option>
+              <option value="AA">WCAG 2.1 — Nivel AA</option>
+              <option value="AAA" selected>WCAG 2.1 — Nivel AAA</option>
+            </select>
+          </div>
+        </div>
+        <div class="level-row">
+          <label class="input-label">Modo de análisis</label>
+          <div style="display:flex;gap:8px">
+            <div id="matrizModoUrl" onclick="setMatrizModo('url')"
+              style="flex:1;padding:12px 16px;background:var(--accent);border:1px solid var(--accent);border-radius:8px;cursor:pointer;text-align:center">
+              <div style="font-size:13px;font-weight:600;color:#0e1117">🔗 URL única</div>
+              <div style="font-size:11px;color:rgba(0,0,0,.6);margin-top:3px">~2 min por organismo</div>
+            </div>
+            <div id="matrizModoSite" onclick="setMatrizModo('site')"
+              style="flex:1;padding:12px 16px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;cursor:pointer;text-align:center">
+              <div style="font-size:13px;font-weight:600;color:var(--text)">🌐 Sitio completo</div>
+              <div style="font-size:11px;color:var(--text-dim);margin-top:3px">~15-20 min por organismo · comparable con AGESIC</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn-analyze" onclick="startAnalysis()">
+        <span>▶</span><span id="btnText">Iniciar análisis</span>
+      </button>
+
+      <div id="loading">
+        <div class="loader"></div>
+        <p class="loading-text" id="loadingText">Analizando página...</p>
+        <p class="loading-step" id="loadingStep">Iniciando navegador</p>
+        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      </div>
+
+      <!-- Resultados URL única -->
+      <div id="results">
+        <div class="results-header">
+          <div class="results-title">Resultados del análisis</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <div class="score-badge"><div style="font-family:'DM Mono',monospace;font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;margin-right:6px">Nivel A</div><div id="cumpleA" style="font-family:'DM Mono',monospace;font-size:24px;font-weight:700">—</div></div>
+            <div class="score-badge"><div style="font-family:'DM Mono',monospace;font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;margin-right:6px">Nivel AA</div><div id="cumpleAA" style="font-family:'DM Mono',monospace;font-size:24px;font-weight:700">—</div></div>
+            <div class="score-badge" id="cumpleAAAWrap" style="display:none"><div style="font-family:'DM Mono',monospace;font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;margin-right:6px">AAA Uruguay</div><div id="cumpleAAA" style="font-family:'DM Mono',monospace;font-size:24px;font-weight:700">—</div></div>
+          </div>
+        </div>
+
+        <table class="nivel-table" id="nivelTable">
+          <thead>
+            <tr>
+              <th>Nivel</th>
+              <th class="col-sup">Superados</th>
+              <th class="col-err">Errores</th>
+              <th class="col-adv">Advertencias</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>WCAG A</td>
+              <td class="val-sup" id="lvlA_sup">—</td>
+              <td class="val-err" id="lvlA_err">—</td>
+              <td class="val-adv" id="lvlA_adv">—</td>
+            </tr>
+            <tr>
+              <td>WCAG AA</td>
+              <td class="val-sup" id="lvlAA_sup">—</td>
+              <td class="val-err" id="lvlAA_err">—</td>
+              <td class="val-adv" id="lvlAA_adv">—</td>
+            </tr>
+            <tr id="rowAAAUY" style="display:none">
+              <td>AAA Uruguay <span style="font-size:10px;font-weight:400;color:var(--text-dim);font-family:'DM Mono',monospace">Decreto 406/022</span></td>
+              <td class="val-sup" id="lvlAAA_sup">—</td>
+              <td class="val-err" id="lvlAAA_err">—</td>
+              <td class="val-adv" id="lvlAAA_adv">—</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="result-tabs">
+          <button class="result-tab active" onclick="showResultPanel('wcag',this)">📋 WCAG General</button>
+          <button class="result-tab" id="tabPerfiles"   style="display:none" onclick="showResultPanel('perfiles',this)">♿ Perfiles WCAG</button>
+          <button class="result-tab" id="tabNavigation" style="display:none" onclick="showResultPanel('navigation',this)">🤖 Agente navegador</button>
+        </div>
+        <div class="result-panel active" id="panelWcag"><div id="findingsList"></div></div>
+        <div class="result-panel" id="panelPerfiles"><div id="perfilesList"></div></div>
+        <div class="result-panel" id="panelNavigation"><div id="navigationList"></div></div>
+
+        <div class="export-wrapper">
+          <button class="btn-analyze btn-secondary" onclick="toggleExportMenu()">
+            <span>📄</span>Exportar reporte<span style="margin-left:auto;font-size:11px">▾</span>
+          </button>
+          <div class="export-menu" id="exportMenu">
+            <button class="export-option" onclick="exportHTML()">🌐 Descargar HTML</button>
+            <button class="export-option" onclick="exportPDF()">📄 Descargar PDF</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Resultados sitio completo -->
+      <div id="resultsSite">
+        <div class="results-header">
+          <div class="results-title">Análisis de sitio completo</div>
+          <div class="score-badge">
+            <div><div class="score-num" id="siteScoreNum">—</div><div class="score-label">PUNTUACIÓN</div></div>
+          </div>
+        </div>
+        <div class="crawler-info">
+          <div class="crawler-stat"><div class="crawler-stat-num" id="siteTotalPaginas">—</div><div class="crawler-stat-label">Páginas analizadas</div></div>
+          <div class="crawler-stat"><div class="crawler-stat-num" id="siteTotalErrores">—</div><div class="crawler-stat-label">Errores totales</div></div>
+          <div class="crawler-stat"><div class="crawler-stat-num" id="siteTotalAdvert">—</div><div class="crawler-stat-label">Advertencias totales</div></div>
+          <div class="crawler-stat"><div class="crawler-stat-num" id="siteTotalSuperados">—</div><div class="crawler-stat-label">Superados totales</div></div>
+        </div>
+        <div style="font-size:11px;font-family:'DM Mono',monospace;color:var(--text-muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px">Promedios por página (comparable con AGESIC)</div>
+        <div class="promedios-grid">
+          <div class="promedio-card"><div class="promedio-num" id="siteAvgWcagA">—</div><div class="promedio-label">WCAG A</div></div>
+          <div class="promedio-card"><div class="promedio-num" id="siteAvgWcagAA">—</div><div class="promedio-label">WCAG AA</div></div>
+          <div class="promedio-card"><div class="promedio-num" id="siteAvgErrores">—</div><div class="promedio-label">Errores totales</div></div>
+        </div>
+        <div class="agesic-section" id="agesicSectionSite" style="display:none;margin-top:16px">
+          <div class="agesic-header">
+            <div class="agesic-title">Comparación con Observatorio AGESIC</div>
+            <div class="agesic-subtitle" id="agesicSubtitleSite"></div>
+          </div>
+          <div class="agesic-grid-2">
+            <div class="agesic-col">
+              <div class="agesic-col-header">WCAG A</div>
+              <div class="agesic-row">
+                <div class="agesic-cell"><div class="agesic-cell-num our" id="siteOurWcagA">—</div><div class="agesic-cell-label">AccesibleUY</div></div>
+                <div class="agesic-divider"></div>
+                <div class="agesic-cell"><div class="agesic-cell-num their" id="siteTheirWcagA">—</div><div class="agesic-cell-label">AGESIC</div></div>
+              </div>
+            </div>
+            <div class="agesic-col">
+              <div class="agesic-col-header">WCAG AA</div>
+              <div class="agesic-row">
+                <div class="agesic-cell"><div class="agesic-cell-num our" id="siteOurWcagAA">—</div><div class="agesic-cell-label">AccesibleUY</div></div>
+                <div class="agesic-divider"></div>
+                <div class="agesic-cell"><div class="agesic-cell-num their" id="siteTheirWcagAA">—</div><div class="agesic-cell-label">AGESIC</div></div>
+              </div>
+            </div>
+          </div>
+          <div class="agesic-legend">
+            <span class="agesic-dot-our"></span>AccesibleUY: promedios por página ·
+            <span class="agesic-dot-their"></span>AGESIC: promedios sobre hasta 500 páginas (datos de <span id="agesicFechaSite"></span>)
+          </div>
+        </div>
+        <div style="font-size:11px;font-family:'DM Mono',monospace;color:var(--text-muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px;margin-top:20px">Detalle por página</div>
+        <div id="paginasList"></div>
+      </div>
+
+      <!-- Resultados análisis de trámite -->
+      <div id="resultsTramite" style="display:none;margin-top:32px">
+        <div class="results-header">
+          <div class="results-title">Análisis de trámite</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <div class="score-badge">
+              <div style="font-family:'DM Mono',monospace;font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;margin-right:6px">Estado</div>
+              <div id="tramiteEstado" style="font-family:'DM Mono',monospace;font-size:16px;font-weight:700">—</div>
+            </div>
+            <div class="score-badge">
+              <div><div class="score-num" id="tramiteScore">—</div><div class="score-label">ACCESIBILIDAD</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="tramiteResumenEjecutivo" style="display:none;padding:14px 18px;border-radius:8px;margin-bottom:20px;font-size:13px;line-height:1.6;border:1px solid"></div>
+
+        <div style="display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap">
+          <div class="stat-card" style="flex:1;min-width:100px"><div class="stat-num errors"   id="tramiteErrores">0</div><div class="stat-label">Errores</div></div>
+          <div class="stat-card" style="flex:1;min-width:100px"><div class="stat-num warnings" id="tramiteAdvert">0</div><div class="stat-label">Advertencias</div></div>
+          <div class="stat-card" style="flex:1;min-width:100px"><div class="stat-num passed"   id="tramiteOk">0</div><div class="stat-label">OK</div></div>
+        </div>
+        <div id="tramitePasos"></div>
+      </div>
+
+      <!-- Matriz -->
+      <div id="matrizResults">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;flex-wrap:wrap;gap:12px">
+          <div style="font-family:'DM Serif Display',serif;font-size:22px;color:var(--text)">Matriz de conformidad</div>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <div style="font-family:'DM Mono',monospace;font-size:12px;color:var(--text-muted)" id="matrizProgress"></div>
+            <div id="matrizExportWrap" style="display:none;position:relative">
+              <button onclick="toggleMatrizExport()" class="btn-analyze btn-secondary" style="padding:8px 16px;font-size:13px;width:auto">
+                📥 Exportar ▾
+              </button>
+              <div id="matrizExportMenu" style="display:none;position:absolute;right:0;top:calc(100% + 4px);background:var(--surface2);border:1px solid var(--border);border-radius:8px;overflow:hidden;z-index:10;min-width:160px;box-shadow:0 8px 24px rgba(0,0,0,.4)">
+                <button onclick="exportMatrizCSV()" class="export-option">📊 Descargar CSV</button>
+                <button onclick="exportMatrizPDF()" class="export-option">📄 Descargar PDF</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div id="matrizTableContainer"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="info-grid">
+    <div class="info-card"><span class="info-icon">⚖️</span><div class="info-title">Marco legal uruguayo</div><div class="info-desc">Valida contra la Ley N° 19.924 y el Decreto N° 406/022, incluyendo los 7 criterios AAA específicos exigidos por Uruguay.</div></div>
+    <div class="info-card"><span class="info-icon">🔬</span><div class="info-title">Análisis WCAG 2.1 completo</div><div class="info-desc">Verificación automática de criterios Nivel A, AA y AAA mediante axe-core y módulos propios, con validación de sintaxis W3C.</div></div>
+    <div class="info-card"><span class="info-icon">🤖</span><div class="info-title">Agente navegador por IA</div><div class="info-desc">Simula la navegación de hasta 5 perfiles de discapacidad intentando realizar tareas reales en el sitio analizado.</div></div>
+  </div>
+
+  <footer>
+    <p>AccesibleUY — Verificador WCAG 2.1 · Decreto 406/022</p>
+    <p style="margin-top:6px">
+      <a href="https://www.w3.org/WAI/WCAG21/Understanding/" target="_blank">Documentación WCAG 2.1</a>
+      &nbsp;·&nbsp;
+      <a href="https://www.gub.uy/agencia-gobierno-electronico-sociedad-informacion-conocimiento/" target="_blank">AGESIC Uruguay</a>
+    </p>
+  </footer>
+
+</div>
+<script>
+// ── Entes ordenados: Autónomos A-Z, luego Descentralizados A-Z ──────────────
+const ENTES = [
+  {nombre:"Administración de Ferrocarriles del Estado",sigla:"AFE",   url:"https://www.afe.com.uy",         tipo:"Ente autónomo"},
+  {nombre:"ANCAP",                                    sigla:"ANCAP",  url:"https://www.ancap.com.uy",       tipo:"Ente autónomo"},
+  {nombre:"ANEP",                                     sigla:"ANEP",   url:"https://www.anep.edu.uy",        tipo:"Ente autónomo"},
+  {nombre:"Administración Nacional de Puertos",       sigla:"ANP",    url:"https://www.anp.com.uy",         tipo:"Ente autónomo"},
+  {nombre:"Banco Central del Uruguay",                sigla:"BCU",    url:"https://www.bcu.gub.uy",         tipo:"Ente autónomo"},
+  {nombre:"Banco Hipotecario del Uruguay",            sigla:"BHU",    url:"https://www.bhu.com.uy",         tipo:"Ente autónomo"},
+  {nombre:"Banco República",                          sigla:"BROU",   url:"https://www.brou.com.uy",        tipo:"Ente autónomo"},
+  {nombre:"Banco de Previsión Social",                sigla:"BPS",    url:"https://www.bps.gub.uy",         tipo:"Ente autónomo"},
+  {nombre:"Banco de Seguros del Estado",              sigla:"BSE",    url:"https://www.bse.com.uy",         tipo:"Ente autónomo"},
+  {nombre:"Universidad de la República",              sigla:"UdelaR", url:"https://www.udelar.edu.uy",      tipo:"Ente autónomo"},
+  {nombre:"UTE",                                      sigla:"UTE",    url:"https://www.ute.com.uy",         tipo:"Ente autónomo"},
+  {nombre:"Agencia Nacional de Vivienda",             sigla:"ANV",    url:"https://www.anv.gub.uy",         tipo:"Servicio descentralizado"},
+  {nombre:"ASSE",                                     sigla:"ASSE",   url:"https://www.asse.gub.uy",        tipo:"Servicio descentralizado"},
+  {nombre:"Administración Nacional de Correos",       sigla:"CORREO", url:"https://www.correo.com.uy",      tipo:"Servicio descentralizado"},
+  {nombre:"Fiscalía General de la Nación",            sigla:"FGN",    url:"https://www.fiscalia.gub.uy",    tipo:"Servicio descentralizado"},
+  {nombre:"INAU",                                     sigla:"INAU",   url:"https://www.inau.gub.uy",        tipo:"Servicio descentralizado"},
+  {nombre:"Instituto Nacional de Colonización",       sigla:"INC",    url:"https://www.colonizacion.com.uy",tipo:"Servicio descentralizado"},
+  {nombre:"INISA",                                    sigla:"INISA",  url:"https://www.inisa.gub.uy",       tipo:"Servicio descentralizado"},
+  {nombre:"OSE",                                      sigla:"OSE",    url:"https://www.ose.com.uy",         tipo:"Servicio descentralizado"},
+  {nombre:"Universidad Tecnológica",                  sigla:"UTEC",   url:"https://www.utec.edu.uy",        tipo:"Servicio descentralizado"},
+  {nombre:"ANTEL",                                    sigla:"ANTEL",  url:"https://www.antel.com.uy",       tipo:"Servicio descentralizado"},
+];
+
+const PRESET_PILOTO = ["https://www.anv.gub.uy","https://www.inisa.gub.uy","https://www.afe.com.uy"];
+
+let highlightedIndex=-1, currentSuggestions=[], modoActual='url';
+let syntheticActive=false, screenshotActive=false, matrizData=[], matrizModo='url';
+
+// ── Autocomplete ─────────────────────────────────────────────────────────────
+function onUrlInput(v){
+  const q=v.trim().toLowerCase();
+  const dd=document.getElementById('autocompleteDropdown');
+  if(!q||q.startsWith('http')){closeDropdown();return}
+  currentSuggestions=ENTES.filter(e=>e.nombre.toLowerCase().includes(q)||e.sigla.toLowerCase().includes(q)||e.url.toLowerCase().includes(q));
+  if(!currentSuggestions.length){closeDropdown();return}
+  highlightedIndex=-1;
+  renderDropdown(q);
+  dd.classList.add('open');
+}
+function renderDropdown(q){
+  const re=new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi');
+  document.getElementById('autocompleteDropdown').innerHTML=currentSuggestions.map((e,i)=>{
+    const nh=`${e.sigla} — ${e.nombre}`.replace(re,m=>`<em>${m}</em>`);
+    const uh=e.url.replace(re,m=>`<em>${m}</em>`);
+    return `<div class="autocomplete-item ${i===highlightedIndex?'highlighted':''}" onmousedown="selectEnte(${i})" onmouseenter="setHighlight(${i})">
+      <div class="autocomplete-item-name">${nh} <span style="font-size:10px;color:var(--text-dim);font-family:'DM Mono',monospace">${e.tipo}</span></div>
+      <div class="autocomplete-item-url">${uh}</div>
+    </div>`;
+  }).join('');
+}
+function setHighlight(i){highlightedIndex=i;renderDropdown(document.getElementById('urlInput').value.trim().toLowerCase())}
+function selectEnte(i){document.getElementById('urlInput').value=currentSuggestions[i].url;closeDropdown()}
+function closeDropdown(){document.getElementById('autocompleteDropdown').classList.remove('open');highlightedIndex=-1}
+function onUrlKeydown(e){
+  const d=document.getElementById('autocompleteDropdown');
+  if(!d.classList.contains('open'))return;
+  const q=document.getElementById('urlInput').value.trim().toLowerCase();
+  if(e.key==='ArrowDown'){e.preventDefault();highlightedIndex=Math.min(highlightedIndex+1,currentSuggestions.length-1);renderDropdown(q)}
+  else if(e.key==='ArrowUp'){e.preventDefault();highlightedIndex=Math.max(highlightedIndex-1,-1);renderDropdown(q)}
+  else if(e.key==='Enter'&&highlightedIndex>=0){e.preventDefault();selectEnte(highlightedIndex)}
+  else if(e.key==='Escape')closeDropdown();
+}
+document.addEventListener('click',e=>{
+  if(!e.target.closest('.autocomplete-wrapper'))closeDropdown();
+  if(!e.target.closest('.export-wrapper'))document.getElementById('exportMenu').classList.remove('open');
+});
+
+// ── Modo ──────────────────────────────────────────────────────────────────────
+function setModo(m){
+  modoActual=m;
+  ['url','site','tramite','matriz'].forEach(x=>document.getElementById('modo'+x.charAt(0).toUpperCase()+x.slice(1)).classList.toggle('active',x===m));
+  document.getElementById('modoSiteNote').style.display   =m==='site'   ?'block':'none';
+  document.getElementById('modoSiteCssNote').style.display=m==='site'   ?'block':'none';
+  document.getElementById('modoMatrizNote').style.display =m==='matriz' ?'block':'none';
+  document.getElementById('modoTramiteNote').style.display=m==='tramite'?'block':'none';
+  document.getElementById('urlSection').style.display     =m!=='matriz' ?'block':'none';
+  document.getElementById('matrizSection').style.display  =m==='matriz' ?'block':'none';
+  document.getElementById('opcionesAgente').style.display =m==='url'    ?'block':'none';
+  document.getElementById('results').style.display='none';
+  document.getElementById('resultsSite').style.display='none';
+  document.getElementById('resultsTramite').style.display='none';
+  document.getElementById('matrizResults').style.display='none';
+  const t={url:'Iniciar análisis',site:'Iniciar análisis de sitio completo',tramite:'Analizar flujo de trámite',matriz:'Ejecutar matriz de conformidad'};
+  document.getElementById('btnText').textContent=t[m];
+}
+
+// ── Agente ────────────────────────────────────────────────────────────────────
+function getSelectedProfiles(){return Array.from(document.querySelectorAll('.profile-check.selected')).map(el=>el.dataset.profile)}
+function toggleSynthetic(){
+  syntheticActive=!syntheticActive;
+  document.getElementById('syntheticCard').classList.toggle('checked',syntheticActive);
+  document.getElementById('agentProfiles').classList.toggle('visible',syntheticActive);
+  const sc=document.getElementById('screenshotCard');
+  sc.classList.toggle('enabled',syntheticActive);
+  if(!syntheticActive){screenshotActive=false;sc.classList.remove('checked')}
+}
+function toggleProfile(el,e){
+  e.stopPropagation();
+  const sel=document.querySelectorAll('.profile-check.selected');
+  if(el.classList.contains('selected')&&sel.length===1)return;
+  el.classList.toggle('selected');
+}
+function toggleScreenshot(){
+  if(!syntheticActive)return;
+  screenshotActive=!screenshotActive;
+  document.getElementById('screenshotCard').classList.toggle('checked',screenshotActive);
+}
+function showResultPanel(p,btn){
+  document.querySelectorAll('.result-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.result-panel').forEach(x=>x.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('panel'+p.charAt(0).toUpperCase()+p.slice(1)).classList.add('active');
+}
+function toggleExportMenu(){document.getElementById('exportMenu').classList.toggle('open')}
+function exportHTML(){window.location.href='/report/html';document.getElementById('exportMenu').classList.remove('open')}
+function exportPDF() {window.location.href='/report/pdf'; document.getElementById('exportMenu').classList.remove('open')}
+
+function setMatrizModo(m){
+  matrizModo=m;
+  const url  = document.getElementById('matrizModoUrl');
+  const site = document.getElementById('matrizModoSite');
+  if(m==='url'){
+    url.style.background='var(--accent)';url.style.borderColor='var(--accent)';
+    url.querySelector('div').style.color='#0e1117';url.querySelectorAll('div')[1].style.color='rgba(0,0,0,.6)';
+    site.style.background='var(--surface2)';site.style.borderColor='var(--border)';
+    site.querySelector('div').style.color='var(--text)';site.querySelectorAll('div')[1].style.color='var(--text-dim)';
+  }else{
+    site.style.background='var(--accent)';site.style.borderColor='var(--accent)';
+    site.querySelector('div').style.color='#0e1117';site.querySelectorAll('div')[1].style.color='rgba(0,0,0,.6)';
+    url.style.background='var(--surface2)';url.style.borderColor='var(--border)';
+    url.querySelector('div').style.color='var(--text)';url.querySelectorAll('div')[1].style.color='var(--text-dim)';
+  }
+}
+
+function toggleMatrizExport(){
+  document.getElementById('matrizExportMenu').classList.toggle('open');
+  const m=document.getElementById('matrizExportMenu');
+  m.style.display=m.style.display==='block'?'none':'block';
+}
+
+async function exportMatrizCSV(){
+  document.getElementById('matrizExportMenu').style.display='none';
+  const done=matrizData.filter(d=>d.status==='done');
+  if(!done.length){alert('No hay datos para exportar aún.');return}
+  const esSite=matrizModo==='site';
+  const resp=await fetch('/export/matriz/csv',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({organismos:done.map(org=>({
+      nombre:   org.nombre,
+      sigla:    org.sigla,
+      tipo:     org.tipo,
+      score:    org.data?.score??null,
+      errores:  org.data?.stats?.errors??org.data?.consolidado?.errores??null,
+      wcag_a:   esSite?(org.data?.promedios?.wcag_a??null):(org.data?.metricas_agesic?.wcag_a??null),
+      wcag_aa:  esSite?(org.data?.promedios?.wcag_aa??null):(org.data?.metricas_agesic?.wcag_aa??null),
+      agesic_a: org.data?.agesic?.wcag_a??null,
+      agesic_aa:org.data?.agesic?.wcag_aa??null,
+      paginas:  esSite?(org.data?.total_paginas??null):1,
+    }))})
+  });
+  if(!resp.ok){alert('Error al generar el CSV.');return}
+  const blob=await resp.blob();
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=`AccesibleUY_Matriz_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+}
+
+async function exportMatrizPDF(){
+  document.getElementById('matrizExportMenu').style.display='none';
+  const done=matrizData.filter(d=>d.status==='done');
+  if(!done.length){alert('No hay datos para exportar aún.');return}
+
+  const esSite=matrizModo==='site';
+  const resp=await fetch('/export/matriz/pdf',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({organismos:done.map(org=>({
+      nombre:   org.nombre,
+      sigla:    org.sigla,
+      tipo:     org.tipo,
+      score:    org.data?.score??null,
+      errores:  org.data?.stats?.errors??org.data?.consolidado?.errores??null,
+      wcag_a:   esSite?(org.data?.promedios?.wcag_a??null):(org.data?.metricas_agesic?.wcag_a??null),
+      wcag_aa:  esSite?(org.data?.promedios?.wcag_aa??null):(org.data?.metricas_agesic?.wcag_aa??null),
+      agesic_a: org.data?.agesic?.wcag_a??null,
+      agesic_aa:org.data?.agesic?.wcag_aa??null,
+      paginas:  esSite?(org.data?.total_paginas??null):1,
+    })), modo: esSite?'Sitio completo':'URL única'})
+  });
+  if(!resp.ok){alert('Error al generar el PDF.');return}
+  const blob=await resp.blob();
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=`AccesibleUY_Matriz_${new Date().toISOString().slice(0,10)}.pdf`;
+  a.click();
+}
+
+document.addEventListener('click',e=>{
+  if(!e.target.closest('#matrizExportWrap'))
+    document.getElementById('matrizExportMenu').style.display='none';
+});
+function initOrgChecklist(){
+  const aut=ENTES.filter(e=>e.tipo==='Ente autónomo');
+  const des=ENTES.filter(e=>e.tipo==='Servicio descentralizado');
+  function grp(title,entes,start){
+    return `<div style="font-size:10px;font-family:'DM Mono',monospace;color:var(--text-dim);text-transform:uppercase;letter-spacing:.08em;margin:12px 0 8px">${title}</div>
+    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:8px">
+      ${entes.map((e,i)=>{const idx=start+i;return `<div style="display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--bg);border:1px solid var(--border);border-radius:6px;cursor:pointer" onclick="toggleOrg(${idx})" id="orgItem-${idx}">
+        <div style="width:14px;height:14px;border:1.5px solid var(--border);border-radius:3px;display:flex;align-items:center;justify-content:center;flex-shrink:0" id="orgCheck-${idx}"></div>
+        <div><div style="font-size:12px;font-weight:600;color:var(--text)">${e.sigla}</div><div style="font-size:10px;color:var(--text-dim);font-family:'DM Mono',monospace">${e.nombre}</div></div>
+      </div>`}).join('')}
+    </div>`;
+  }
+  document.getElementById('orgChecklist').innerHTML=grp('Entes autónomos',aut,0)+grp('Servicios descentralizados',des,aut.length);
+}
+function toggleOrg(i){
+  const item=document.getElementById(`orgItem-${i}`);
+  const check=document.getElementById(`orgCheck-${i}`);
+  if(item.classList.contains('selected')){
+    item.classList.remove('selected');item.style.borderColor='var(--border)';item.style.background='var(--bg)';
+    check.style.background='';check.style.borderColor='var(--border)';check.innerHTML='';
+  }else{
+    item.classList.add('selected');item.style.borderColor='var(--accent)';item.style.background='rgba(74,222,154,.04)';
+    check.style.background='var(--accent)';check.style.borderColor='var(--accent)';
+    check.innerHTML='<span style="font-size:9px;color:#0e1117;font-weight:700">✓</span>';
+  }
+}
+function selectAllOrgs(){ENTES.forEach((_,i)=>{if(!document.getElementById(`orgItem-${i}`).classList.contains('selected'))toggleOrg(i)})}
+function clearAllOrgs() {ENTES.forEach((_,i)=>{if( document.getElementById(`orgItem-${i}`).classList.contains('selected'))toggleOrg(i)})}
+function selectPreset() {clearAllOrgs();ENTES.forEach((e,i)=>{if(PRESET_PILOTO.includes(e.url))toggleOrg(i)})}
+function getSelectedOrgs(){return ENTES.filter((_,i)=>document.getElementById(`orgItem-${i}`)?.classList.contains('selected'))}
+
+// ── Loading steps ─────────────────────────────────────────────────────────────
+const loadingSteps=['Iniciando navegador...','Cargando página...','Ejecutando axe-core...','Analizando criterios WCAG...','Validando sintaxis HTML...','Generando reporte...'];
+const agentSteps  =['🤖 Iniciando agente navegador...','🦯 Lector de pantalla...','👁️ Baja visión...','🖱️ Dificultad motriz...','🧠 Cognitiva...','👂 Auditiva...','Consolidando resultados...'];
+const crawlerSteps=['Iniciando rastreo...','Descubriendo páginas nivel 1...','Descubriendo páginas nivel 2...','Descubriendo páginas nivel 3...','Analizando páginas con axe-core...','Procesando resultados...','Consultando datos AGESIC...'];
+
+// ── Análisis ──────────────────────────────────────────────────────────────────
+async function startAnalysis(){
+  if(modoActual==='matriz'){await runMatriz();return}
+  if(modoActual==='tramite'){await runTramite();return}
+  const url=document.getElementById('urlInput').value.trim();
+  if(!url){document.getElementById('urlInput').style.borderColor='var(--error)';setTimeout(()=>document.getElementById('urlInput').style.borderColor='',1500);document.getElementById('urlInput').focus();return}
+  closeDropdown();
+  document.getElementById('results').style.display='none';
+  document.getElementById('resultsSite').style.display='none';
+  document.getElementById('loading').style.display='block';
+  const level=document.getElementById('levelSelect').value;
+  const stepList=modoActual==='site'?crawlerSteps:syntheticActive?[...loadingSteps,...agentSteps]:loadingSteps;
+  let si=0;
+  const pf=document.getElementById('progressFill');
+  const ls=document.getElementById('loadingStep');
+  const lt=document.getElementById('loadingText');
+  lt.textContent=modoActual==='site'?'Analizando sitio completo...':syntheticActive?'Análisis completo en curso...':'Analizando página...';
+  pf.style.width='0%';
+  const iv=setInterval(()=>{if(si<stepList.length-1){ls.textContent=stepList[si];pf.style.width=((si+1)/stepList.length*85)+'%';si++}},modoActual==='site'?3000:syntheticActive?1400:800);
+  try{
+    let resp;
+    if(modoActual==='site'){
+      resp=await fetch('/analyze/site',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url,level})});
+    }else{
+      const sel=syntheticActive?getSelectedProfiles():[];
+      resp=await fetch('/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url,level,synthetic:syntheticActive,selected_profiles:sel,visual_screenshots:screenshotActive,usar_screenshots:screenshotActive})});
+    }
+    clearInterval(iv);
+    if(!resp.ok){const e=await resp.json();throw new Error(e.error||'Error del servidor')}
+    pf.style.width='100%';ls.textContent='Generando reporte...';
+    const data=await resp.json();
+    setTimeout(()=>modoActual==='site'?showResultsSite(data):showResults(data),400);
+  }catch(e){clearInterval(iv);document.getElementById('loading').style.display='none';alert('Error al analizar: '+e.message)}
+}
+
+// ── showResults URL única ─────────────────────────────────────────────────────
+function showResults(data){
+  document.getElementById('loading').style.display='none';
+  document.getElementById('results').style.display='block';
+  // Tabla de niveles
+  const ns=data.nivel_stats||{};
+  document.getElementById('lvlA_sup').textContent  =ns.wcag_a ?.superados   ??'—';
+  document.getElementById('lvlA_err').textContent  =ns.wcag_a ?.errores     ??'—';
+  document.getElementById('lvlA_adv').textContent  =ns.wcag_a ?.advertencias??'—';
+  document.getElementById('lvlAA_sup').textContent =ns.wcag_aa?.superados   ??'—';
+  document.getElementById('lvlAA_err').textContent =ns.wcag_aa?.errores     ??'—';
+  document.getElementById('lvlAA_adv').textContent =ns.wcag_aa?.advertencias??'—';
+  document.getElementById('lvlAAA_sup').textContent=ns.aaa_uy ?.superados   ??'—';
+  document.getElementById('lvlAAA_err').textContent=ns.aaa_uy ?.errores     ??'—';
+  document.getElementById('lvlAAA_adv').textContent=ns.aaa_uy ?.advertencias??'—';
+  document.getElementById('rowAAAUY').style.display=ns.aaa_uy?'table-row':'none';
+
+  // Indicadores de cumplimiento
+  function setIndicador(id, errores){
+    const el=document.getElementById(id);
+    if(errores===null||errores===undefined){el.textContent='—';el.style.color='var(--text-dim)';return}
+    el.textContent=errores===0?'✓':'✕';
+    el.style.color=errores===0?'var(--accent)':'var(--error)';
+  }
+  setIndicador('cumpleA',  ns.wcag_a ?.errores);
+  setIndicador('cumpleAA', ns.wcag_aa?.errores);
+  setIndicador('cumpleAAA',ns.aaa_uy ?.errores);
+  document.getElementById('cumpleAAAWrap').style.display=ns.aaa_uy?'flex':'none';
+
+  // Findings ordenados y colapsados
+  const findings=data.findings||[];
+  document.getElementById('findingsList').innerHTML=
+    renderFindingsGroup('error',  'Errores',      findings)+
+    renderFindingsGroup('warning','Advertencias', findings)+
+    renderFindingsGroup('passed', 'Superados',    findings)||
+    '<p style="color:var(--text-muted);font-size:13px">No se encontraron hallazgos.</p>';
+
+  // Perfiles WCAG
+  const perfiles=data.perfiles||[];
+  if(perfiles.length>0){
+    document.getElementById('tabPerfiles').style.display='block';
+    document.getElementById('perfilesList').innerHTML=perfiles.map(p=>{
+      const pf=p.findings||[];
+      const pe=pf.filter(f=>f.type==='error').length;
+      const pw=pf.filter(f=>f.type==='warning').length;
+      const pp=pf.filter(f=>f.type==='passed').length;
+      let body='';
+      ['error','warning','passed'].forEach(t=>{
+        const items=pf.filter(f=>f.type===t);
+        const lab={error:'Errores',warning:'Advertencias',passed:'Superados'};
+        if(items.length){body+=`<div class="findings-section"><div class="section-label">${lab[t]} (${items.length})</div>`;items.forEach(f=>body+=renderFinding(f));body+='</div>'}
+      });
+      return `<div class="perfil-section">
+        <div class="perfil-header" onclick="this.parentElement.classList.toggle('open')">
+          <div><div class="perfil-nombre">${p.perfil.nombre}</div><div class="perfil-desc">${p.perfil.descripcion}</div></div>
+          <div style="display:flex;align-items:center;gap:6px">
+            <div class="perfil-stats">
+              ${pe>0?`<span class="perfil-stat e">${pe} error${pe>1?'es':''}</span>`:''}
+              ${pw>0?`<span class="perfil-stat w">${pw} adv.</span>`:''}
+              ${pp>0?`<span class="perfil-stat p">${pp} ok</span>`:''}
+            </div><span class="perfil-toggle">▾</span>
+          </div>
+        </div>
+        <div class="perfil-body">${body}</div>
+      </div>`;
+    }).join('');
+  }else{document.getElementById('tabPerfiles').style.display='none'}
+
+  // Agente navegador
+  const nav=data.navigation_profiles||[];
+  if(nav.length>0){
+    document.getElementById('tabNavigation').style.display='block';
+    let h=`<div style="margin-bottom:20px;padding:12px 16px;background:rgba(74,222,154,.06);border:1px solid rgba(74,222,154,.15);border-radius:8px;font-size:12px;color:var(--text-muted);line-height:1.5"><strong style="color:var(--accent)">Nota metodológica</strong> — El agente navegador analiza el sitio desde la perspectiva de cada perfil de discapacidad, intentando completar tareas reales.</div>`;
+    nav.forEach(np=>{
+      const tareas=np.tareas||[];
+      const comp=tareas.filter(t=>t.completada).length;
+      let th=tareas.map(t=>{
+        const bh=(t.barreras||[]).map(b=>`<div class="tarea-barrera">${b}</div>`).join('');
+        return `<div class="tarea-card">
+          <div class="tarea-header"><div class="tarea-status ${t.completada?'ok':'fail'}">${t.completada?'✓':'✕'}</div><div class="tarea-nombre">${t.tarea}</div></div>
+          ${t.narrativa?`<div class="tarea-narrativa">${t.narrativa}</div>`:''}${bh}
+        </div>`;
+      }).join('');
+      h+=`<div class="nav-perfil-card">
+        <div class="nav-perfil-header" onclick="this.parentElement.classList.toggle('open')">
+          <div style="display:flex;align-items:center;gap:8px"><div class="nav-perfil-nombre">${np.nombre}</div><span class="nav-modo-badge ${np.modo}">${np.modo==='screenshot'?'📷 Visual':'🔤 DOM'}</span></div>
+          <div style="display:flex;align-items:center;gap:8px"><span style="font-family:'DM Mono',monospace;font-size:11px;color:var(--text-muted)">${comp}/${tareas.length} tareas completadas</span><span class="perfil-toggle">▾</span></div>
+        </div>
+        <div class="nav-perfil-body">${th}</div>
+      </div>`;
+    });
+    document.getElementById('navigationList').innerHTML=h;
+  }else{document.getElementById('tabNavigation').style.display='none'}
+
+  document.getElementById('results').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+// ── showResultsSite ───────────────────────────────────────────────────────────
+function showResultsSite(data){
+  document.getElementById('loading').style.display='none';
+  document.getElementById('resultsSite').style.display='block';
+  const cons=data.consolidado||{};
+  const prom=data.promedios||{};
+  const score=cons.score||0;
+  const se=document.getElementById('siteScoreNum');
+  se.textContent=score+'%';
+  se.style.color=score>=75?'var(--accent)':score>=50?'var(--warn)':'var(--error)';
+  document.getElementById('siteTotalPaginas').textContent =data.total_paginas||0;
+  document.getElementById('siteTotalErrores').textContent =cons.errores||0;
+  document.getElementById('siteTotalAdvert').textContent  =cons.advertencias||0;
+  document.getElementById('siteTotalSuperados').textContent=cons.superados||0;
+  document.getElementById('siteAvgWcagA').textContent =prom.wcag_a ??'—';
+  document.getElementById('siteAvgWcagAA').textContent=prom.wcag_aa??'—';
+  document.getElementById('siteAvgErrores').textContent=prom.errores??'—';
+  const agesic=data.agesic;
+  if(agesic){
+    document.getElementById('agesicSectionSite').style.display='block';
+    document.getElementById('agesicSubtitleSite').textContent=agesic.organismo+' · '+agesic.solucion;
+    document.getElementById('agesicFechaSite').textContent=agesic.fecha;
+    document.getElementById('siteOurWcagA').textContent =prom.wcag_a ??'—';
+    document.getElementById('siteOurWcagAA').textContent=prom.wcag_aa??'—';
+    document.getElementById('siteTheirWcagA').textContent =agesic.wcag_a !=null?agesic.wcag_a.toFixed(1) :'—';
+    document.getElementById('siteTheirWcagAA').textContent=agesic.wcag_aa!=null?agesic.wcag_aa.toFixed(1):'—';
+  }else{document.getElementById('agesicSectionSite').style.display='none'}
+  document.getElementById('paginasList').innerHTML=(data.paginas||[]).map((p,i)=>{
+    const fs=p.findings||[];
+    const pe=fs.filter(f=>f.type==='error').length;
+    const pw=fs.filter(f=>f.type==='warning').length;
+    const pp=fs.filter(f=>f.type==='passed').length;
+    let body='';
+    ['error','warning','passed'].forEach(t=>{
+      const items=fs.filter(f=>f.type===t);
+      const lab={error:'Errores',warning:'Advertencias',passed:'Superados'};
+      if(items.length){body+=`<div class="findings-section"><div class="section-label">${lab[t]} (${items.length})</div>`;items.forEach(f=>body+=renderFinding(f));body+='</div>'}
+    });
+    return `<div class="pagina-card" id="pg-${i}">
+      <div class="pagina-header" onclick="document.getElementById('pg-${i}').classList.toggle('open')">
+        <div class="pagina-url" title="${p.url}">${p.url}</div>
+        <div class="pagina-stats">
+          ${pe>0?`<span class="pagina-stat e">${pe}e</span>`:''}
+          ${pw>0?`<span class="pagina-stat w">${pw}a</span>`:''}
+          ${pp>0?`<span class="pagina-stat p">${pp}ok</span>`:''}
+        </div>
+        <span class="pagina-toggle">▾</span>
+      </div>
+      <div class="pagina-body">${body||'<p style="color:var(--text-muted);font-size:12px">Sin hallazgos detectados.</p>'}</div>
+    </div>`;
+  }).join('');
+  document.getElementById('resultsSite').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+// ── Trámite ───────────────────────────────────────────────────────────────────
+async function runTramite(){
+  const url=document.getElementById('urlInput').value.trim();
+  if(!url){document.getElementById('urlInput').style.borderColor='var(--error)';setTimeout(()=>document.getElementById('urlInput').style.borderColor='',1500);return}
+  closeDropdown();
+  document.getElementById('results').style.display='none';
+  document.getElementById('resultsTramite').style.display='none';
+  document.getElementById('loading').style.display='block';
+  document.getElementById('loadingText').textContent='Analizando flujo de trámite...';
+  document.getElementById('loadingStep').textContent='El agente está navegando el sitio...';
+  document.getElementById('progressFill').style.width='0%';
+  const steps=['Cargando página principal...','Buscando flujo de registro...','Navegando al formulario...','Completando campos de prueba...','Probando validaciones...','Generando reporte...'];
+  let si=0;
+  const iv=setInterval(()=>{if(si<steps.length-1){document.getElementById('loadingStep').textContent=steps[si];document.getElementById('progressFill').style.width=((si+1)/steps.length*85)+'%';si++}},4000);
+  try{
+    const resp=await fetch('/analyze/tramite',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url})});
+    clearInterval(iv);
+    if(!resp.ok){const e=await resp.json();throw new Error(e.error||'Error del servidor')}
+    document.getElementById('progressFill').style.width='100%';
+    const data=await resp.json();
+    setTimeout(()=>showResultsTramite(data),400);
+  }catch(e){clearInterval(iv);document.getElementById('loading').style.display='none';alert('Error al analizar el trámite: '+e.message)}
+}
+
+function showResultsTramite(data){
+  document.getElementById('loading').style.display='none';
+  document.getElementById('resultsTramite').style.display='block';
+
+  // Score
+  const score=data.score||0;
+  const se=document.getElementById('tramiteScore');
+  se.textContent=score+'%';
+  se.style.color=score>=75?'var(--accent)':score>=50?'var(--warn)':'var(--error)';
+
+  // Estado del flujo
+  const estadoEl=document.getElementById('tramiteEstado');
+  const estadoMap={
+    completado: {texto:'✓ Completado', color:'var(--accent)'},
+    parcial:    {texto:'⚠ Parcial',    color:'var(--warn)'},
+    restringido:{texto:'⚠ Restringido',color:'var(--warn)'},
+    no_encontrado:{texto:'✕ No disponible',color:'var(--error)'},
+  };
+  const est=estadoMap[data.estado_flujo]||estadoMap.no_encontrado;
+  estadoEl.textContent=est.texto;
+  estadoEl.style.color=est.color;
+
+  // Resumen ejecutivo
+  if(data.resumen_ejecutivo){
+    const re=document.getElementById('tramiteResumenEjecutivo');
+    re.style.display='block';
+    re.textContent=data.resumen_ejecutivo;
+    if(data.estado_flujo==='completado'){
+      re.style.background='rgba(74,222,154,.06)';re.style.borderColor='rgba(74,222,154,.2)';re.style.color='var(--text-muted)';
+    }else if(data.estado_flujo==='restringido'||data.estado_flujo==='parcial'){
+      re.style.background='rgba(245,158,11,.06)';re.style.borderColor='rgba(245,158,11,.2)';re.style.color='var(--text-muted)';
+    }else{
+      re.style.background='rgba(239,68,68,.06)';re.style.borderColor='rgba(239,68,68,.2)';re.style.color='var(--text-muted)';
+    }
+  }
+
+  // Stats
+  const stats=data.resumen_stats||{};
+  document.getElementById('tramiteErrores').textContent=stats.errores||0;
+  document.getElementById('tramiteAdvert').textContent =stats.advertencias||0;
+  document.getElementById('tramiteOk').textContent     =stats.ok||0;
+
+  if(data.mensaje_error){
+    document.getElementById('tramitePasos').innerHTML=`<div style="padding:20px;background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2);border-radius:8px;color:var(--text-muted);font-size:13px">${data.mensaje_error}</div>`;
+    document.getElementById('resultsTramite').scrollIntoView({behavior:'smooth',block:'start'});
+    return;
+  }
+
+  document.getElementById('tramitePasos').innerHTML=(data.pasos||[]).map(paso=>{
+    const colorScore=paso.score>=75?'var(--accent)':paso.score>=50?'var(--warn)':'var(--error)';
+    const hallazgos=(paso.hallazgos||[]).map(h=>{
+      const colors={error:'var(--error)',advertencia:'var(--warn)',ok:'var(--accent)'};
+      const icons ={error:'✕',advertencia:'⚠',ok:'✓'};
+      return `<div style="display:flex;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.04)">
+        <span style="color:${colors[h.tipo]||'var(--text-muted)'};font-size:13px;flex-shrink:0">${icons[h.tipo]||'·'}</span>
+        <div>
+          <div style="font-size:11px;font-family:'DM Mono',monospace;color:var(--text-dim);margin-bottom:2px">${h.criterio||''}</div>
+          <div style="font-size:13px;color:var(--text-muted)">${h.descripcion}</div>
+        </div>
+      </div>`;
+    }).join('');
+
+    const pid=`paso-${paso.numero}`;
+    return `<div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:12px;overflow:hidden">
+      <div style="display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer" onclick="document.getElementById('${pid}').style.display=document.getElementById('${pid}').style.display==='none'?'block':'none'">
+        <div style="width:28px;height:28px;border-radius:50%;background:${paso.exito?'rgba(74,222,154,.15)':'rgba(239,68,68,.15)'};display:flex;align-items:center;justify-content:center;font-family:'DM Mono',monospace;font-size:12px;font-weight:700;color:${paso.exito?'var(--accent)':'var(--error)'};flex-shrink:0">${paso.numero}</div>
+        <div style="flex:1">
+          <div style="font-size:14px;font-weight:600;color:var(--text)">${paso.titulo}</div>
+          <div style="font-size:11px;color:var(--text-dim);font-family:'DM Mono',monospace;margin-top:2px">${paso.url||''}</div>
+        </div>
+        <div style="font-family:'DM Mono',monospace;font-size:18px;font-weight:500;color:${colorScore}">${paso.score}%</div>
+        <div style="font-size:11px;color:var(--text-dim)">▾</div>
+      </div>
+      <div id="${pid}" style="display:none;border-top:1px solid var(--border);padding:16px">
+        ${paso.resumen?`<div style="font-size:13px;color:var(--text-muted);margin-bottom:12px;padding:10px 14px;background:rgba(255,255,255,.02);border-radius:6px;border-left:3px solid var(--border)">${paso.resumen}</div>`:''}
+        ${paso.accion?`<div style="font-size:11px;font-family:'DM Mono',monospace;color:var(--text-dim);margin-bottom:12px">→ ${paso.accion}</div>`:''}
+        ${hallazgos?`<div style="margin-top:8px">${hallazgos}</div>`:''}
+      </div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('resultsTramite').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+// ── Matriz ────────────────────────────────────────────────────────────────────
+async function runMatriz(){
+  const orgs=getSelectedOrgs();
+  if(!orgs.length){alert('Seleccioná al menos un organismo.');return}
+  const level=document.getElementById('levelSelectMatriz').value;
+  matrizData=orgs.map(e=>({...e,status:'pending',data:null}));
+  document.getElementById('matrizTableContainer').innerHTML='';
+  document.getElementById('loading').style.display='none';
+  document.getElementById('results').style.display='none';
+  document.getElementById('resultsSite').style.display='none';
+  document.getElementById('resultsTramite').style.display='none';
+  document.getElementById('matrizResults').style.display='block';
+  document.getElementById('matrizExportWrap').style.display='none';
+  renderMatriz();
+
+  const esSite = matrizModo==='site';
+  const endpoint = esSite ? '/analyze/matriz/site' : '/analyze';
+
+  for(let i=0;i<matrizData.length;i++){
+    matrizData[i].status='running';
+    renderMatriz();
+    document.getElementById('matrizProgress').textContent=`${esSite?'🌐':'🔗'} Analizando ${i+1} de ${matrizData.length}${esSite?' (sitio completo — puede tardar varios minutos)':''}...`;
+    try{
+      const body = esSite
+        ? {url:matrizData[i].url, level}
+        : {url:matrizData[i].url, level, synthetic:false, selected_profiles:[]};
+      const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+      if(r.ok){matrizData[i].data=await r.json();matrizData[i].status='done'}
+      else matrizData[i].status='error';
+    }catch{matrizData[i].status='error'}
+    renderMatriz();
+  }
+
+  const done=matrizData.filter(r=>r.status==='done').length;
+  document.getElementById('matrizProgress').textContent=`✓ Completado — ${done} de ${matrizData.length} organismos`;
+  document.getElementById('matrizExportWrap').style.display='block';
+}
+
+function renderMatriz(){
+  const aut=matrizData.filter(e=>e.tipo==='Ente autónomo');
+  const des=matrizData.filter(e=>e.tipo==='Servicio descentralizado');
+
+  // Primera vez: construir la tabla vacía con todas las filas
+  if(!document.getElementById('matrizTableContainer').hasChildNodes()||
+     !document.getElementById('matrizTableContainer').querySelector('[id^="mr-"]')){
+
+    function grpRows(title,entes){
+      if(!entes.length)return'';
+      return `<div style="font-size:10px;font-family:'DM Mono',monospace;color:var(--text-dim);text-transform:uppercase;letter-spacing:.08em;padding:8px 16px;background:var(--surface2);border-bottom:1px solid var(--border)">${title}</div>
+      ${entes.map(org=>{
+        const id='mr-'+org.url.replace(/[^a-z0-9]/gi,'-');
+        return `<div id="${id}" style="border-bottom:1px solid rgba(255,255,255,.04)">
+          <div style="display:flex;align-items:center;padding:12px 16px;cursor:pointer;transition:background .15s" onmouseover="this.style.background='rgba(255,255,255,.02)'" onmouseout="this.style.background=''" onclick="toggleMRow('${id}')">
+            <div style="flex:1;min-width:130px;padding-right:8px"><div style="font-weight:600;color:var(--text);font-size:13px">${org.sigla}</div><div style="font-size:10px;color:var(--text-dim);font-family:'DM Mono',monospace">${org.nombre}</div></div>
+            <div id="${id}-score" style="min-width:70px;padding:0 8px;text-align:center"><div style="font-family:'DM Mono',monospace;font-size:16px;font-weight:500;color:var(--text-dim)">—</div></div>
+            <div id="${id}-errs"  style="min-width:70px;padding:0 8px;text-align:center"><div style="font-family:'DM Mono',monospace;font-size:14px;color:var(--text-dim)">—</div><div style="font-size:10px;color:var(--text-dim)">Errores</div></div>
+            <div id="${id}-wcaga" style="min-width:70px;padding:0 8px;text-align:center"><div style="font-family:'DM Mono',monospace;font-size:14px;color:var(--text-dim)">—</div><div style="font-size:10px;color:var(--text-dim)">WCAG A</div></div>
+            <div id="${id}-wcagaa" style="min-width:70px;padding:0 8px;text-align:center"><div style="font-family:'DM Mono',monospace;font-size:14px;color:var(--text-dim)">—</div><div style="font-size:10px;color:var(--text-dim)">WCAG AA</div></div>
+            <div id="${id}-status" style="min-width:110px;padding:0 8px">${statusHTML('pending')}</div>
+            <div id="${id}-arr" style="font-size:11px;color:var(--text-dim);transition:transform .2s;flex-shrink:0">▾</div>
+          </div>
+          <div id="${id}-det" style="display:none;border-top:1px solid var(--border);padding:20px;background:rgba(255,255,255,.01)"></div>
+        </div>`;
+      }).join('')}`;
+    }
+
+    document.getElementById('matrizTableContainer').innerHTML=`
+      <div style="border:1px solid var(--border);border-radius:var(--radius);overflow:hidden">
+        <div style="display:flex;padding:10px 16px;background:var(--surface2);border-bottom:1px solid var(--border);font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted)">
+          <div style="flex:1;min-width:130px;padding-right:8px">Organismo</div>
+          <div style="min-width:70px;padding:0 8px;text-align:center"><span title="Porcentaje de criterios WCAG superados sobre el total evaluado automáticamente en la página principal">Score ℹ</span></div>
+          <div style="min-width:70px;padding:0 8px;text-align:center;color:var(--error)">Errores</div>
+          <div style="min-width:70px;padding:0 8px;text-align:center;color:var(--accent)">WCAG A</div>
+          <div style="min-width:70px;padding:0 8px;text-align:center;color:var(--accent)">WCAG AA</div>
+          <div style="min-width:110px;padding:0 8px">Estado</div>
+          <div style="width:20px"></div>
+        </div>
+        ${grpRows('Entes autónomos',aut)}
+        ${grpRows('Servicios descentralizados',des)}
+      </div>`;
+    return;
+  }
+
+  // Llamadas siguientes: actualizar solo las celdas de cada fila
+  matrizData.forEach(org=>{
+    const id='mr-'+org.url.replace(/[^a-z0-9]/gi,'-');
+    const score=org.data?.score??null;
+    const wcagA=org.data?.metricas_agesic?.wcag_a??null;
+    const wcagAA=org.data?.metricas_agesic?.wcag_aa??null;
+    const errs=org.data?.stats?.errors??null;
+    const sc=score===null?'nd':score>=75?'high':score>=50?'mid':'low';
+    const scoreColors={high:'var(--accent)',mid:'var(--warn)',low:'var(--error)',nd:'var(--text-dim)'};
+
+    const elScore =document.getElementById(`${id}-score`);
+    const elErrs  =document.getElementById(`${id}-errs`);
+    const elWcagA =document.getElementById(`${id}-wcaga`);
+    const elWcagAA=document.getElementById(`${id}-wcagaa`);
+    const elStatus=document.getElementById(`${id}-status`);
+    const elDet   =document.getElementById(`${id}-det`);
+
+    if(!elScore)return;
+
+    elScore.innerHTML =`<div style="font-family:'DM Mono',monospace;font-size:16px;font-weight:500;color:${scoreColors[sc]}">${score!==null?score+'%':'—'}</div>`;
+    elErrs.innerHTML  =`<div style="font-family:'DM Mono',monospace;font-size:14px;color:var(--error)">${errs!==null?errs:'—'}</div><div style="font-size:10px;color:var(--text-dim)">Errores</div>`;
+    elWcagA.innerHTML =`<div style="font-family:'DM Mono',monospace;font-size:14px;color:var(--accent)">${wcagA!==null?wcagA:'—'}</div><div style="font-size:10px;color:var(--text-dim)">WCAG A</div>`;
+    elWcagAA.innerHTML=`<div style="font-family:'DM Mono',monospace;font-size:14px;color:var(--accent)">${wcagAA!==null?wcagAA:'—'}</div><div style="font-size:10px;color:var(--text-dim)">WCAG AA</div>`;
+    elStatus.innerHTML=statusHTML(org.status);
+
+    if(org.status==='done'&&org.data&&!elDet.dataset.built){
+      elDet.innerHTML=buildMatrizDetail(org.data);
+      elDet.dataset.built='1';
+    }
+  });
+}
+
+function statusHTML(s){
+  const map={
+    pending:'<span style="display:inline-flex;align-items:center;gap:5px;font-size:11px;font-family:\'DM Mono\',monospace"><span style="width:8px;height:8px;border-radius:50%;background:var(--text-dim);flex-shrink:0"></span>Pendiente</span>',
+    running:'<span style="display:inline-flex;align-items:center;gap:5px;font-size:11px;font-family:\'DM Mono\',monospace"><span style="width:8px;height:8px;border-radius:50%;background:var(--warn);flex-shrink:0;animation:pulse 1s infinite"></span>Analizando...</span>',
+    done:   '<span style="display:inline-flex;align-items:center;gap:5px;font-size:11px;font-family:\'DM Mono\',monospace"><span style="width:8px;height:8px;border-radius:50%;background:var(--accent);flex-shrink:0"></span>Completado</span>',
+    error:  '<span style="display:inline-flex;align-items:center;gap:5px;font-size:11px;font-family:\'DM Mono\',monospace"><span style="width:8px;height:8px;border-radius:50%;background:var(--error);flex-shrink:0"></span>Error</span>',
+  };
+  return map[s]||map.pending;
+}
+
+function toggleMRow(id){
+  const det=document.getElementById(id+'-det');
+  const arr=document.getElementById(id+'-arr');
+  const open=det.style.display!=='none';
+  det.style.display=open?'none':'block';
+  arr.style.transform=open?'':'rotate(180deg)';
+}
+
+function buildMatrizDetail(data){
+  const score=data.score||0;
+  const sc=score>=75?'var(--accent)':score>=50?'var(--warn)':'var(--error)';
+  const findings=data.findings||[];
+  const errs=findings.filter(f=>f.type==='error');
+  const adv=findings.filter(f=>f.type==='warning');
+  const ok=findings.filter(f=>f.type==='passed');
+  let h=`<div style="display:flex;gap:12px;margin-bottom:16px;flex-wrap:wrap">
+    <div style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 20px;text-align:center"><div style="font-family:'DM Mono',monospace;font-size:24px;font-weight:500;color:${sc}">${score}%</div><div style="font-size:10px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em;margin-top:2px">Puntuación</div></div>
+    <div style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 20px;text-align:center"><div style="font-family:'DM Mono',monospace;font-size:24px;font-weight:500;color:var(--error)">${errs.length}</div><div style="font-size:10px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em;margin-top:2px">Errores</div></div>
+    <div style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 20px;text-align:center"><div style="font-family:'DM Mono',monospace;font-size:24px;font-weight:500;color:var(--warn)">${adv.length}</div><div style="font-size:10px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em;margin-top:2px">Advertencias</div></div>
+    <div style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 20px;text-align:center"><div style="font-family:'DM Mono',monospace;font-size:24px;font-weight:500;color:var(--accent)">${ok.length}</div><div style="font-size:10px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em;margin-top:2px">Superados</div></div>
+  </div>`;
+  const agesic=data.agesic;
+  const met=data.metricas_agesic;
+  if(met&&agesic){
+    h+=`<div style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:14px 16px;margin-bottom:16px">
+      <div style="font-size:11px;font-family:'DM Mono',monospace;color:var(--text-muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px">Comparación con AGESIC — ${agesic.organismo}</div>
+      <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px">
+        <div style="text-align:center"><div style="font-size:10px;color:var(--text-dim);margin-bottom:6px">WCAG A</div><div style="font-family:'DM Mono',monospace;font-size:18px;color:var(--accent)">${met.wcag_a}</div><div style="font-size:10px;color:var(--text-dim)">AccesibleUY</div><div style="height:1px;background:var(--border);margin:6px 0"></div><div style="font-family:'DM Mono',monospace;font-size:18px;color:var(--accent2)">${agesic.wcag_a?.toFixed(1)??'—'}</div><div style="font-size:10px;color:var(--text-dim)">AGESIC</div></div>
+        <div style="text-align:center"><div style="font-size:10px;color:var(--text-dim);margin-bottom:6px">WCAG AA</div><div style="font-family:'DM Mono',monospace;font-size:18px;color:var(--accent)">${met.wcag_aa}</div><div style="font-size:10px;color:var(--text-dim)">AccesibleUY</div><div style="height:1px;background:var(--border);margin:6px 0"></div><div style="font-family:'DM Mono',monospace;font-size:18px;color:var(--accent2)">${agesic.wcag_aa?.toFixed(1)??'—'}</div><div style="font-size:10px;color:var(--text-dim)">AGESIC</div></div>
+      </div>
+    </div>`;
+  }
+  h+=renderFindingsGroup('error','Errores',findings)+renderFindingsGroup('warning','Advertencias',findings)+renderFindingsGroup('passed','Superados',findings);
+  return h;
+}
+
+// ── Helpers findings ──────────────────────────────────────────────────────────
+function nivelFinding(f){
+  const tags=f.tags||[];const code=f.code||'';const mod=f.module||'';
+  if(mod==='aaa-uruguay'||mod==='aaa-uruguay-vision'||code.includes('AAA-UY'))return 3;
+  if(tags.some(t=>['wcag2aa','wcag21aa','wcag22aa'].includes(t)))return 2;
+  return 1;
+}
+function nivelLabel(n){return{1:'WCAG A',2:'WCAG AA',3:'AAA Uruguay'}[n]||'WCAG A'}
+
+function renderFindingsGroup(tipo,label,findings){
+  const items=findings.filter(f=>f.type===tipo).sort((a,b)=>nivelFinding(a)-nivelFinding(b));
+  if(!items.length)return'';
+  const grupos={};
+  items.forEach(f=>{const n=nivelFinding(f);if(!grupos[n])grupos[n]=[];grupos[n].push(f)});
+  const gid='fg-'+tipo+'-'+Math.random().toString(36).slice(2);
+  const colors={error:'var(--error)',warning:'var(--warn)',passed:'var(--accent)'};
+  const color=colors[tipo]||'var(--text)';
+  let inner='';
+  Object.keys(grupos).sort().forEach(n=>{
+    inner+=`<div style="margin-bottom:4px"><div style="font-size:10px;font-family:'DM Mono',monospace;color:var(--text-dim);text-transform:uppercase;letter-spacing:.08em;padding:6px 0 4px">${nivelLabel(parseInt(n))} (${grupos[n].length})</div>${grupos[n].map(f=>renderFinding(f)).join('')}</div>`;
+  });
+  return `<div class="findings-section">
+    <div class="section-label" onclick="toggleFG('${gid}')">
+      <span style="color:${color}">${label} (${items.length})</span>
+      <span id="${gid}-arr" class="section-arrow">▾</span>
+    </div>
+    <div id="${gid}" style="display:none">${inner}</div>
+  </div>`;
+}
+
+function toggleFG(id){
+  const el=document.getElementById(id);
+  const arr=document.getElementById(id+'-arr');
+  const open=el.style.display!=='none';
+  el.style.display=open?'none':'block';
+  arr.style.transform=open?'':'rotate(180deg)';
+}
+
+function renderFinding(f){
+  const link=f.wcag_link||f.link||'';
+  const desc=f.desc&&f.desc.trim()?f.desc:(f.help||'');
+  return `<div class="finding ${f.type}">
+    <div class="finding-icon">${f.icon||(f.type==='error'?'✕':f.type==='warning'?'⚠':'✓')}</div>
+    <div>
+      <div class="finding-code">${f.code||''}</div>
+      <div class="finding-title">${f.title}</div>
+      ${desc?`<div class="finding-desc">${desc}</div>`:''}
+    </div>
+    <div>${link?`<a class="finding-link" href="${link}" target="_blank">Ver WCAG →</a>`:''}</div>
+  </div>`;
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+initOrgChecklist();
+</script>
+</body>
+</html>
