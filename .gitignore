@@ -15,3 +15,8 @@ consolidado*/
 *.docx
 # Excepcion: datos del Observatorio de AGESIC, necesarios para agesic_data.py
 !ObservatorioAccesibilidad.csv
+# Archivos temporales de stylelint (validacion de CSS)
+_tmp_stylelint*
+# Salidas de texto de las herramientas auxiliares
+*.txt
+!requirements.txt
