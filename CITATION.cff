@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "Si utiliza este software, cítelo como se indica a continuación."
+title: "AccesibleUY"
+version: "1.0.0"
+date-released: "2026-12-18"
+license: MIT
+repository-code: "https://github.com/franciscomarichal/AccesibleUY"
+authors:
+  - family-names: "Marichal Roig"
+    given-names: "Francisco Javier"
